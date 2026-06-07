@@ -6,6 +6,7 @@ import EmulatorDomain
 /// search field, sort control and drag-&-drop ROM import — the OpenEmu-inspired shell.
 public struct RootView: View {
     @EnvironmentObject private var environment: AppEnvironment
+    @Environment(\.theme) private var theme
     @ObservedObject private var library: LibraryViewModel
     @State private var isTargetedForDrop = false
 
@@ -34,6 +35,7 @@ public struct RootView: View {
     @ViewBuilder
     private var libraryColumn: some View {
         ZStack {
+            theme.backgroundGradient.ignoresSafeArea()
             if library.isLibraryEmpty {
                 EmptyLibraryView { addGames() }
             } else {
@@ -42,7 +44,7 @@ public struct RootView: View {
             if isTargetedForDrop { dropOverlay }
             if library.isImporting { importingOverlay }
         }
-        .frame(minWidth: 420)
+        .frame(minWidth: 460)
         .onDrop(of: [.fileURL], isTargeted: $isTargetedForDrop, perform: handleDrop)
     }
 
@@ -72,10 +74,31 @@ public struct RootView: View {
             sortMenu
         }
         ToolbarItem(placement: .automatic) {
-            TextField("Search", text: $library.filter.searchText)
-                .textFieldStyle(.roundedBorder)
-                .frame(minWidth: 180)
+            searchField
         }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(theme.textSecondary)
+            TextField("Search games", text: $library.filter.searchText)
+                .textFieldStyle(.plain)
+                .frame(minWidth: 160)
+            if !library.filter.searchText.isEmpty {
+                Button {
+                    library.filter.searchText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(theme.textSecondary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(theme.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(theme.border, lineWidth: 1))
     }
 
     private var sortMenu: some View {
@@ -94,13 +117,13 @@ public struct RootView: View {
     // MARK: - Overlays
 
     private var dropOverlay: some View {
-        RoundedRectangle(cornerRadius: 16)
-            .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: [10]))
-            .background(Color.accentColor.opacity(0.08))
+        RoundedRectangle(cornerRadius: 18)
+            .strokeBorder(theme.accent, style: StrokeStyle(lineWidth: 3, dash: [10]))
+            .background(theme.accentSoft.opacity(0.85), in: RoundedRectangle(cornerRadius: 18))
             .overlay {
-                Label("Drop ROMs to Import", systemImage: "tray.and.arrow.down")
+                Label("Drop ROMs to Import", systemImage: "tray.and.arrow.down.fill")
                     .font(.title2.bold())
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(theme.accentStrong)
             }
             .padding(24)
             .allowsHitTesting(false)
@@ -109,7 +132,8 @@ public struct RootView: View {
     private var importingOverlay: some View {
         ProgressView("Importing…")
             .padding(24)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .shadow(color: theme.shadow, radius: 12, y: 4)
     }
 
     // MARK: - Actions

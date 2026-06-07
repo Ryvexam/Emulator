@@ -32,6 +32,8 @@ struct EmulatorLauncherApp: App {
         case .ready(let environment):
             RootView(library: environment.library)
                 .environmentObject(environment)
+                .environment(\.theme, .light)
+                .tint(Theme.light.accent)
                 .preferredColorScheme(environment.colorScheme)
         case .failed(let message):
             BootstrapErrorView(message: message) { bootstrap.start() }
@@ -42,6 +44,8 @@ struct EmulatorLauncherApp: App {
     private var settingsContent: some View {
         if case .ready(let environment) = bootstrap.state {
             SettingsView(viewModel: environment.settings)
+                .environment(\.theme, .light)
+                .tint(Theme.light.accent)
         } else {
             Text("Settings unavailable until the app finishes loading.")
                 .padding()

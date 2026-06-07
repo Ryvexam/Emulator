@@ -4,6 +4,7 @@ import EmulatorDomain
 /// Right-hand inspector shown when a game is selected: large cover, primary actions,
 /// metadata and managed save states.
 struct GameDetailView: View {
+    @Environment(\.theme) private var theme
     let game: Game
     @ObservedObject var library: LibraryViewModel
     @ObservedObject var detail: GameDetailViewModel
@@ -18,7 +19,8 @@ struct GameDetailView: View {
             }
             .padding(20)
         }
-        .frame(minWidth: 280)
+        .frame(minWidth: 300)
+        .background(theme.background)
         .task(id: game.id) { detail.loadSaveStates(for: game) }
         .alert(item: $detail.alert) { content in
             Alert(title: Text(content.title), message: Text(content.message), dismissButton: .default(Text("OK")))
@@ -109,7 +111,7 @@ struct GameDetailView: View {
             .buttonStyle(.borderless)
         }
         .padding(8)
-        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+        .background(theme.accentSoft, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func detailRow(_ label: String, _ value: String) -> some View {
