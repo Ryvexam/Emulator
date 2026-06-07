@@ -6,6 +6,8 @@ import EmulatorDomain
 /// title initials when no cover is available. Images are loaded lazily off the main
 /// thread and cached by URL.
 struct CoverImageView: View {
+    @Environment(\.theme) private var theme
+
     let coverURL: URL?
     let game: Game
 
@@ -29,11 +31,7 @@ struct CoverImageView: View {
 
     private var placeholder: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.45), Color.black.opacity(0.55)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            theme.accentGradient
             VStack(spacing: 6) {
                 Image(systemName: game.console.symbolName)
                     .font(.system(size: 28, weight: .semibold))
@@ -41,7 +39,7 @@ struct CoverImageView: View {
                     .font(.headline)
                     .lineLimit(1)
             }
-            .foregroundStyle(.white.opacity(0.9))
+            .foregroundStyle(.white.opacity(0.95))
             .padding(8)
         }
     }

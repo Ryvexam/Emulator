@@ -1,9 +1,11 @@
 import SwiftUI
 import EmulatorDomain
 
-/// A single cover tile in the library grid, OpenEmu-style: large cover, title underneath,
-/// console chip and a favorite indicator.
+/// A single cover tile in the library grid, OpenEmu-style on a clean white surface: large
+/// cover, title, console chip and a favorite indicator, with a blue ring when selected.
 struct GameCardView: View {
+    @Environment(\.theme) private var theme
+
     let game: Game
     let coverURL: URL?
     let size: Double
@@ -11,14 +13,17 @@ struct GameCardView: View {
     let canLaunch: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             cover
             title
-            subtitle
+            consoleChip
         }
-        .padding(8)
-        .background(selectionBackground)
-        .contentShape(Rectangle())
+        .padding(10)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(selectionRing)
+        .shadow(color: theme.shadow.opacity(isSelected ? 0.9 : 0.5), radius: isSelected ? 10 : 5, y: 3)
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .animation(.easeOut(duration: 0.12), value: isSelected)
     }
 
     private var cover: some View {
@@ -26,22 +31,25 @@ struct GameCardView: View {
             .frame(width: size, height: size * 0.92)
             .overlay(alignment: .topTrailing) { favoriteBadge }
             .overlay(alignment: .bottomLeading) { unavailableBadge }
-            .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
     }
 
     private var title: some View {
         Text(game.title)
-            .font(.system(size: 12, weight: .semibold))
+            .font(.system(size: 12.5, weight: .semibold))
+            .foregroundStyle(theme.textPrimary)
             .lineLimit(2)
             .truncationMode(.tail)
             .frame(width: size, alignment: .leading)
-            .frame(height: 30, alignment: .top)
+            .frame(height: 32, alignment: .top)
     }
 
-    private var subtitle: some View {
+    private var consoleChip: some View {
         Text(game.console.shortName)
-            .font(.system(size: 10, weight: .medium))
-            .foregroundStyle(.secondary)
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(theme.accentStrong)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(theme.accentSoft, in: Capsule())
     }
 
     @ViewBuilder
@@ -69,8 +77,8 @@ struct GameCardView: View {
         }
     }
 
-    private var selectionBackground: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(isSelected ? Color.accentColor.opacity(0.20) : Color.clear)
+    private var selectionRing: some View {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(isSelected ? theme.accent : theme.border, lineWidth: isSelected ? 2.5 : 1)
     }
 }
